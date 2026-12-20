@@ -91,7 +91,7 @@ public static class AbyssPlayCheck
 
     static IEnumerator Check()
     {
-        Directory.CreateDirectory("docs/screenshots/v2");
+        Directory.CreateDirectory("docs/screenshots/atmosphere");
         var flow = Object.FindAnyObjectByType<GameFlow>();
         var player = Object.FindAnyObjectByType<FirstPerson>();
         var shuttle = GameObject.Find("East shuttle").GetComponent<MovingPlatform>();
@@ -253,7 +253,7 @@ public static class AbyssPlayCheck
     {
         if (SystemInfo.graphicsDeviceType != UnityEngine.Rendering.GraphicsDeviceType.Null)
         {
-            ScreenCapture.CaptureScreenshot(Path.Combine("docs","screenshots","v2",file));
+            ScreenCapture.CaptureScreenshot(Path.Combine("docs","screenshots","atmosphere",file));
             for (int i = 0; i < 4; i++) yield return null;
         }
     }

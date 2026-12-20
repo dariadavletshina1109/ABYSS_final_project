@@ -152,7 +152,7 @@ public static partial class AbyssBuilder
             Monolith(root, "Depth strata", new Vector3(x,-18-i*4,18+i*16), new Vector3(25,3,9+i),
                 new Vector3(4,17+i*13,8), i % 2 == 0 ? graphite : basalt);
         }
-        Point("Open sky bounce", root, new Vector3(3,10,27), new Color(.81f,.87f,.96f), 1.1f, 40);
+        Point("Open sky bounce", root, new Vector3(3,10,27), new Color(.98f,.97f,.96f), 1.9f, 39);
     }
 
     static void MakeCollapse(Transform root)
@@ -170,7 +170,7 @@ public static partial class AbyssBuilder
         }
         Monolith(root, "Fissure plate", new Vector3(45,-2,118), new Vector3(7,23,14), new Vector3(-10,-26,22), basalt);
         Monolith(root, "Refuge backing", new Vector3(44,3,143), new Vector3(6,17,16), new Vector3(0,-18,0), slate);
-        Point("Transfer red bounce", root, new Vector3(33,2.5f,93), new Color(1,.14f,.10f), 1.35f, 19);
+        Point("Transfer red bounce", root, new Vector3(33,2.5f,93), new Color(1,.038f,.018f), 5.6f, 21);
     }
 
     static void MakeAscension(Transform root)
@@ -185,10 +185,13 @@ public static partial class AbyssBuilder
         Monolith(root, "Cantilever over light court", new Vector3(47,17,227), new Vector3(27,3,8), new Vector3(0,19,7), ash);
         Box("Left luminous rib", root, new Vector3(42.7f,11.4f,232), new Vector3(.18f,10.6f,.15f), white);
         Box("Right luminous rib", root, new Vector3(53.3f,11.4f,232), new Vector3(.18f,10.6f,.15f), white);
-        Box("Source", root, new Vector3(48,11.25f,233.8f), new Vector3(10.6f,10.3f,.1f), white);
+        Box("Recess backing", root, new Vector3(48,11.25f,234.1f), new Vector3(10.6f,10.3f,.28f), basalt);
+        Box("White breach", root, new Vector3(48,11.25f,233.8f), new Vector3(3.1f,10.3f,.1f), white);
+        Box("Inner light blade", root, new Vector3(44.6f,9.1f,232.75f), new Vector3(.11f,5.7f,.16f), white);
+        Box("Inner light blade", root, new Vector3(51.4f,7.65f,232.75f), new Vector3(.11f,2.8f,.16f), white);
         Box("Sill of light", root, new Vector3(48,6.075f,231.3f), new Vector3(11,.05f,.18f), white);
-        Point("Ascension bounce", root, new Vector3(52,8,182), new Color(.89f,.94f,1f), 1.65f, 32);
-        Point("White source spill", root, new Vector3(48,10.5f,230.7f), new Color(.96f,.97f,1f), 3.25f, 24);
+        Point("Ascension bounce", root, new Vector3(52,8,182), new Color(.97f,.96f,.95f), 3.4f, 34);
+        Point("White source spill", root, new Vector3(48,10.5f,230.7f), new Color(1,.995f,.99f), 12f, 26);
     }
 
     static void Monolith(Transform parent, string name, Vector3 at, Vector3 size, Vector3 rotation, Material material)
@@ -209,11 +212,18 @@ public static partial class AbyssBuilder
         }
         if (profile.TryGet<Bloom>(out var bloom))
         {
-            bloom.threshold.Override(1.08f);
-            bloom.intensity.Override(.19f);
-            bloom.scatter.Override(.58f);
+            bloom.threshold.Override(.95f);
+            bloom.intensity.Override(.62f);
+            bloom.scatter.Override(.87f);
             EditorUtility.SetDirty(bloom);
         }
+        if (!profile.TryGet<Tonemapping>(out var tonemapping))
+        {
+            tonemapping = profile.Add<Tonemapping>(true);
+            AssetDatabase.AddObjectToAsset(tonemapping, profile);
+        }
+        tonemapping.mode.Override(TonemappingMode.Neutral);
+        EditorUtility.SetDirty(tonemapping);
         var volume = new GameObject("Atmosphere").AddComponent<Volume>();
         volume.isGlobal = true;
         volume.sharedProfile = profile;

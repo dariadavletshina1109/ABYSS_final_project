@@ -51,21 +51,25 @@ ABYSS — короткая игра от первого лица о движен
 
 Критерии курса реализованы в игровых действиях. Сцена использует экземпляры сохранённых префабов. Генератор создаёт падающие блоки, Rigidbody и Collider обеспечивают физический контакт, триггеры реагируют на вход игрока, а `Destroy` ограничивает срок жизни блоков. Игрок управляет движением и состоянием забега. Проект содержит редактируемую сцену, отчёт и Windows-сборку. Для сдачи курс также предусматривает презентацию и публичную защиту.
 
+## Освещение и атмосфера
+
+Гладкие графитовые поверхности оттеняют красные архитектурные прорези и белый выход. Экспоненциальный туман скрывает дальнюю архитектуру. У источников добавлены локальные области рассеивания с учётом глубины сцены и HDR-свечение через Bloom.
+
 ## Кадры из игры
 
-![Главное меню ABYSS](docs/screenshots/v2/menu.png)
+![Главное меню ABYSS](docs/screenshots/atmosphere/menu.png)
 
-![DESCENT — выход к парящим террасам](docs/screenshots/v2/descent.png)
+![DESCENT — выход к парящим террасам](docs/screenshots/atmosphere-windows/descent.png)
 
-![COLLAPSE — галерея падающих блоков](docs/screenshots/v2/drop-gallery.png)
+![COLLAPSE — галерея падающих блоков](docs/screenshots/atmosphere-windows/collapse.png)
 
-![ASCENSION — подход к подъёмнику](docs/screenshots/v2/ascension.png)
+![ASCENSION — подход к подъёмнику](docs/screenshots/atmosphere-windows/ascension.png)
 
-![Освещённый выход](docs/screenshots/v2/exit.png)
+![Освещённый выход](docs/screenshots/atmosphere-windows/exit.png)
 
-![Экран завершения автоматического прогона](docs/screenshots/v2/complete.png)
+![Экран завершения автоматического прогона](docs/screenshots/atmosphere/complete.png)
 
-Дополнительные кадры, включая мигающую плиту, находятся в [папке скриншотов](docs/screenshots/v2). [Сцена и Hierarchy в Unity Editor](docs/screenshots/v2/unity-editor.png)
+Дополнительные кадры, включая мигающую плиту, находятся в [папке кадров Game View](docs/screenshots/atmosphere). [Сцена и Hierarchy в Unity Editor](docs/screenshots/v2/unity-editor.png)
 
 Кадры первого прототипа сохранены в [документации версии 1.0](docs/screenshot-platforms.png).
 
@@ -77,7 +81,7 @@ ABYSS — короткая игра от первого лица о движен
 | Геометрия маршрута | Для всех 24 переходов рассчитан запас на отрыв и приземление |
 | Play Mode | Пройдены все 27 проверок. Проверены прыжок, перенос на обоих шаттлах, исчезновение и восстановление плит, блоки, обе контрольные точки, пауза, таймер, счётчик смертей, финиш и сброс забега |
 | Windows x64 | Архив проверен по содержимому. EXE запущен на Intel UHD Graphics |
-| FPS при 1920 × 1200 | DESCENT — **125,8**, COLLAPSE — **74,4**, ASCENSION — **103,4 FPS** |
+| FPS при 1920 × 1200 | DESCENT — **104,6**, COLLAPSE — **76,2**, ASCENSION — **88,4 FPS** |
 
 FPS — среднее за пять секунд с неподвижной камерой при работающих препятствиях и платформах. [Методика проверки](docs/STATUS.md)
 
@@ -86,7 +90,7 @@ FPS — среднее за пять секунд с неподвижной ка
 ## Запуск
 
 - **Unity.** Добавьте папку проекта в Unity Hub и откройте её в Unity 6000.3.27f1. В окне Project откройте `Assets/Scenes/ABYSS.unity`. Нажмите Play в редакторе и PLAY в игре.
-- **Windows.** Распакуйте `Builds/ABYSS_V2_Windows.zip` целиком в одну папку или откройте локальную `Builds/ABYSS_V2`. Запустите `ABYSS.exe`, сохранив рядом папку `ABYSS_Data` и библиотеки.
+- **Windows.** Распакуйте `Builds/ABYSS_V2_Atmosphere_Windows.zip` целиком в одну папку или откройте локальную `Builds/ABYSS_V2_Atmosphere`. Запустите `ABYSS.exe`, сохранив рядом папку `ABYSS_Data` и библиотеки.
 
 ## Использование ИИ
 

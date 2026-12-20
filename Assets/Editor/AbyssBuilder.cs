@@ -23,7 +23,7 @@ public static partial class AbyssBuilder
     public static void Final()
     {
         Generate();
-        Build("ABYSS_V2");
+        Build("ABYSS_V2_Atmosphere");
     }
 
     [MenuItem("ABYSS/Generate final scene")]
@@ -33,7 +33,7 @@ public static partial class AbyssBuilder
     }
 
     [MenuItem("ABYSS/Build Windows")]
-    public static void BuildFinal() => Build("ABYSS_V2");
+    public static void BuildFinal() => Build("ABYSS_V2_Atmosphere");
 
     static void Generate()
     {
@@ -48,6 +48,7 @@ public static partial class AbyssBuilder
         var gameplay = Group("04  Player and game flow");
         var flow = Node("Game Flow", gameplay, Vector3.zero).AddComponent<GameFlow>();
         var fading = AssembleLevel(gameplay, flow, falling);
+        ShapeLight();
         Player(gameplay, flow);
         Interface(flow, fading);
 
@@ -61,39 +62,47 @@ public static partial class AbyssBuilder
         PlayerSettings.fullScreenMode = FullScreenMode.Windowed;
         AssetDatabase.SaveAssets();
         Validate(scene);
+        var view = Camera.main;
+        var cameraSettings = view.GetUniversalAdditionalCameraData();
+        var pipeline = (QualitySettings.renderPipeline ?? GraphicsSettings.defaultRenderPipeline) as UniversalRenderPipelineAsset;
+        var atmosphere = GameObject.Find("Atmosphere").GetComponent<Volume>();
+        if (!pipeline || !pipeline.supportsHDR || !view.allowHDR || !cameraSettings.renderPostProcessing ||
+            !cameraSettings.requiresDepthTexture || !atmosphere.isGlobal || !RenderSettings.fog ||
+            !atmosphere.sharedProfile.TryGet<Bloom>(out var bloom) || !bloom.IsActive())
+            throw new InvalidOperationException("Incomplete HDR, depth, fog or Bloom configuration.");
+        Debug.Log("ABYSS visual settings validated: HDR pipeline and camera, camera depth, global Bloom and distance fog.");
     }
 
     static void EnvironmentSetup()
     {
         RenderSettings.skybox = null;
         RenderSettings.ambientMode = AmbientMode.Flat;
-        RenderSettings.ambientLight = new Color(.37f, .38f, .41f);
+        RenderSettings.ambientLight = new Color(.23f, .229f, .227f);
         RenderSettings.fog = true;
         RenderSettings.fogMode = FogMode.ExponentialSquared;
-        RenderSettings.fogColor = new Color(.045f, .050f, .062f);
-        RenderSettings.fogDensity = .0105f;
+        RenderSettings.fogColor = new Color(.138f, .137f, .135f);
+        RenderSettings.fogDensity = .027f;
         RenderSettings.reflectionIntensity = 0f;
-        RenderSettings.subtractiveShadowColor = new Color(.16f, .18f, .22f);
+        RenderSettings.subtractiveShadowColor = new Color(.075f, .074f, .073f);
 
         var key = new GameObject("Directional • cold key").AddComponent<Light>();
         key.type = LightType.Directional;
         key.transform.rotation = Quaternion.Euler(43, -35, 0);
-        key.color = new Color(.94f, .95f, 1f);
-        key.intensity = .87f;
+        key.color = new Color(.98f, .975f, .97f);
+        key.intensity = .64f;
         key.shadows = LightShadows.Soft;
         RenderSettings.sun = key;
 
-        var texture = ConcreteTexture();
-        concrete = Surface("Concrete", new Color(.37f,.39f,.41f), texture);
-        graphite = Surface("Graphite", new Color(.24f,.25f,.28f), texture);
-        pale = Surface("Pale concrete", new Color(.52f,.54f,.55f), texture);
-        redIdle = Surface("Dark red", new Color(.32f,.055f,.045f), null, new Color(.28f,.017f,.011f));
-        white = Luminous("Signal white", new Color(1.55f,1.55f,1.52f));
-        red = Luminous("Warning red", new Color(1.65f,.052f,.025f));
-        slate = Surface("Slate", new Color(.29f,.34f,.40f));
-        basalt = Surface("Basalt", new Color(.13f,.14f,.17f));
-        ash = Surface("Ash", new Color(.5f,.52f,.54f), texture);
-        guide = Surface("Path guide", new Color(.63f,.65f,.66f), null, new Color(.36f,.38f,.41f));
+        concrete = Surface("Concrete", new Color(.23f,.231f,.233f));
+        graphite = Surface("Graphite", new Color(.137f,.139f,.142f));
+        pale = Surface("Pale concrete", new Color(.38f,.378f,.375f));
+        redIdle = Surface("Dark red", new Color(.17f,.025f,.018f), null, new Color(.42f,.009f,.005f));
+        white = Luminous("Signal white", new Color(4.2f,4.16f,4.12f));
+        red = Luminous("Warning red", new Color(4.65f,.082f,.032f));
+        slate = Surface("Slate", new Color(.152f,.154f,.157f));
+        basalt = Surface("Basalt", new Color(.075f,.076f,.078f));
+        ash = Surface("Ash", new Color(.194f,.194f,.195f));
+        guide = Surface("Path guide", new Color(.55f,.545f,.54f), null, new Color(.34f,.335f,.33f));
         Bloom();
     }
 
@@ -105,32 +114,6 @@ public static partial class AbyssBuilder
         material.DisableKeyword("_EMISSION");
         EditorUtility.SetDirty(material);
         return material;
-    }
-
-    static Texture2D ConcreteTexture()
-    {
-        const string path = "Assets/Materials/Concrete Grain.asset";
-        var saved = AssetDatabase.LoadAssetAtPath<Texture2D>(path);
-        if (saved) return saved;
-        const int size = 256;
-        var texture = new Texture2D(size, size, TextureFormat.RGB24, true) { name = "Concrete Grain", anisoLevel = 2 };
-        var colors = new Color[size * size];
-        var random = new System.Random(13420);
-        for (int y = 0; y < size; y++)
-        for (int x = 0; x < size; x++)
-        {
-            float mottling = Mathf.PerlinNoise(x * .038f + 2, y * .044f + 2);
-            float fine = (float)random.NextDouble();
-            float seam = y % 64 == 0 ? .16f : 0f;
-            float shade = .79f + mottling * .17f + fine * .079f - seam;
-            int dx = x % 64 - 7, dy = y % 64 - 8;
-            if (dx * dx + dy * dy < 5) shade *= .64f;
-            colors[y * size + x] = new Color(shade, shade, shade);
-        }
-        texture.SetPixels(colors);
-        texture.Apply(true, true);
-        AssetDatabase.CreateAsset(texture, path);
-        return texture;
     }
 
     static Material Surface(string name, Color color, Texture texture = null, Color emission = default)
@@ -210,7 +193,7 @@ public static partial class AbyssBuilder
                 Box("Red signal", parent, new Vector3(side*4.1f,3.1f,z), new Vector3(.08f,2.25f,.16f), red);
             }
         }
-        Point("Red chamber spill", parent, new Vector3(0,4.4f,58), new Color(1,.13f,.08f), 1.65f, 15);
+        Point("Red chamber spill", parent, new Vector3(0,4.4f,58), new Color(1,.045f,.018f), 2.65f, 15);
         generator.Configure(falling, lanes, lamps, redIdle, red);
     }
 
@@ -228,7 +211,10 @@ public static partial class AbyssBuilder
         camera.tag = "MainCamera";
         camera.fieldOfView = 65;
         camera.farClipPlane = 220;
-        camera.GetUniversalAdditionalCameraData().renderPostProcessing = true;
+        camera.allowHDR = true;
+        var cameraData = camera.GetUniversalAdditionalCameraData();
+        cameraData.renderPostProcessing = true;
+        cameraData.requiresDepthTexture = true;
         camera.nearClipPlane = .06f;
         camera.clearFlags = CameraClearFlags.SolidColor;
         camera.backgroundColor = RenderSettings.fogColor;
