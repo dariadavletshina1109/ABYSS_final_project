@@ -68,7 +68,11 @@ namespace Abyss
             carrier = null;
             if (grounded && Physics.SphereCast(transform.position + Vector3.up * .36f, .24f,
                 Vector3.down, out var ground, .29f, ~0, QueryTriggerInteraction.Ignore))
+                {
                 carrier = ground.collider.GetComponentInParent<MovingPlatform>();
+                var fading = ground.collider.GetComponentInParent<FadingPlatform>();
+                if (fading) fading.StepOn();
+            }
             if (carrier) carrierPosition = carrier.transform.position;
         }
 

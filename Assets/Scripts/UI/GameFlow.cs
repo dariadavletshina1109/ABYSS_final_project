@@ -9,16 +9,21 @@ namespace Abyss
     public sealed class GameFlow : MonoBehaviour
     {
         [SerializeField] GameObject start, pause, complete, hud;
-        [SerializeField] Text notice, result;
+        [SerializeField] Text notice, result, stats, zone;
+        [SerializeField] CanvasGroup zoneFade, deathFade;
+        [SerializeField] FadingPlatform[] fadingPlatforms;
         enum Screen { Start, Playing, Paused, Complete }
         Screen screen;
-        float elapsed, noticeUntil;
+        float elapsed, noticeUntil, zoneAge, deathFlash;
         int falls;
+        string currentZone;
+        bool started;
 
         public bool IsPlaying => screen == Screen.Playing;
 
         public void Configure(GameObject intro, GameObject paused, GameObject victory, GameObject overlay,
-            Text notification, Text statistics)
+            Text notification, Text statistics, Text liveStats, Text zoneTitle, CanvasGroup titleFade,
+            CanvasGroup flash, FadingPlatform[] platforms)
         {
             start = intro;
             pause = paused;
@@ -26,6 +31,11 @@ namespace Abyss
             hud = overlay;
             notice = notification;
             result = statistics;
+            stats = liveStats;
+            zone = zoneTitle;
+            zoneFade = titleFade;
+            deathFade = flash;
+            fadingPlatforms = platforms;
         }
 
         void Awake() => Show(Screen.Start);
@@ -39,10 +49,22 @@ namespace Abyss
             }
             if (!IsPlaying) return;
             elapsed += Time.deltaTime;
+            stats.text = FormatStats();
             if (elapsed >= noticeUntil) notice.text = "";
+            zoneAge += Time.deltaTime;
+            zoneFade.alpha = Mathf.Clamp01(zoneAge / .32f) * Mathf.Clamp01((3.4f - zoneAge) / .8f);
+            deathFlash = Mathf.MoveTowards(deathFlash, 0f, Time.deltaTime * 2.8f);
+            deathFade.alpha = deathFlash;
         }
 
-        public void Play() => Show(Screen.Playing);
+        public void Play()
+        {
+            Show(Screen.Playing);
+            if (started) return;
+            started = true;
+            EnterZone("01  /  DESCENT");
+        }
+
         public void Restart()
         {
             Time.timeScale = 1f;
@@ -58,18 +80,35 @@ namespace Abyss
 #endif
         }
 
+        public void EnterZone(string title)
+        {
+            if (!IsPlaying || title == currentZone) return;
+            currentZone = title;
+            zone.text = title;
+            zoneAge = 0f;
+        }
+
         public void Checkpoint() => Notify("CHECKPOINT  SAVED");
+
         public void Fell()
         {
             falls++;
-            Notify("RETURNED TO LAST SAFE POINT");
+            foreach (var platform in fadingPlatforms) platform.ResetPlatform();
+            deathFlash = .72f;
+            deathFade.alpha = deathFlash;
+            Notify("RETURNED  TO  CHECKPOINT");
         }
 
         public void Complete()
         {
-            var time = System.TimeSpan.FromSeconds(elapsed);
-            result.text = $"{time.Minutes:00}:{time.Seconds:00}     /     FALLS  {falls:00}";
+            result.text = FormatStats();
             Show(Screen.Complete);
+        }
+
+        string FormatStats()
+        {
+            int seconds = Mathf.FloorToInt(elapsed);
+            return $"{seconds / 60:00}:{seconds % 60:00}     /     DEATHS  {falls:00}";
         }
 
         void Notify(string message)
